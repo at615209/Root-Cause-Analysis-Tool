@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITAN RCA Level-50 | Enterprise Intelligence</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f2fe;
+            --deep-space: #05070a;
+            --surface: #10141d;
+            --accent-red: #ff4b2b;
+            --gold: #ffac33;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            background-color: var(--deep-space);
+            color: #ffffff;
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .main-container { max-width: 1400px; margin: 0 auto; }
+
+        .titan-header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(0, 242, 254, 0.2);
+            margin-bottom: 30px;
+        }
+
+        .titan-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .sample-selector-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 50px;
+            border: 1px solid #1e293b;
+        }
+
+        select#rca_samples {
+            background: #0f172a;
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .problem-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid #334155;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .input-section { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .category-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #1e293b;
+            transition: 0.3s;
+        }
+
+        .category-card:hover { border-color: var(--neon-blue); }
+
+        .cat-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--neon-blue);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            background: #020617;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            box-sizing: border-box;
+            resize: none;
+        }
+
+        label { font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 4px; display: block; }
+
+        .action-button-wrap { text-align: center; padding: 50px 0; display: flex; justify-content: center; gap: 20px; }
+
+        .titan-btn {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            color: #000;
+            padding: 18px 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .titan-btn.reset { background: #1e293b; color: #fff; }
+        .titan-btn:hover { transform: scale(1.05); box-shadow: 0 0 30px rgba(0, 242, 254, 0.5); }
+
+        #loader {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 10, 0.98);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanning-bar { width: 300px; height: 3px; background: #1e293b; position: relative; overflow: hidden; }
+        .scanning-bar::after { content: ''; position: absolute; left: -100px; width: 100px; height: 100%; background: var(--neon-blue); animation: scan 1.5s infinite; }
+        @keyframes scan { 100% { left: 400px; } }
+
+        #printable-rca { display: none; background: #fff; color: #0f172a; padding: 50px; border-radius: 4px; margin-top: 40px; }
+        .fishbone-display { width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; margin: 20px 0; overflow: hidden; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #0f172a; color: #fff; padding: 12px; text-align: left; font-size: 0.75rem; }
+        .data-table td { border: 1px solid #e2e8f0; padding: 12px; font-size: 0.85rem; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-rca, #printable-rca * { visibility: visible; }
+            #printable-rca { position: absolute; left: 0; top: 0; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="titan-header">
+        <h1>TITAN RCA AUTOMATOR</h1>
+        <p style="color: var(--text-dim);">Dynamic 6-Sigma Visual Diagnostic Suite</p>
+    </div>
+
+    <div class="sample-selector-wrap">
+        <label style="color: #fff; margin:0;">LOAD INDUSTRY SAMPLE:</label>
+        <select id="rca_samples" onchange="loadSampleData()">
+            <option value="">-- SELECT PRE-FILLED TEMPLATE --</option>
+            <option value="boeing">Aviation: Boeing 737 MAX Failure</option>
+            <option value="toyota">Automotive: Toyota Unintended Acceleration</option>
+            <option value="deepwater">Energy: Deepwater Horizon Spill</option>
+            <option value="coke">FMCG: Coca-Cola 1999 Crisis</option>
+            <option value="rogers">Telecom: Rogers National Outage 2022</option>
+        </select>
+    </div>
+
+    <div class="problem-card">
+        <label>PROBLEM STATEMENT (THE EFFECT)</label>
+        <textarea id="in_problem" rows="2" placeholder="Describe the failure, defect, or critical incident here..."></textarea>
+    </div>
+
+    <div class="input-section">
+        <div class="category-card">
+            <div class="cat-title"><i class="fas fa-user-tie"></i> MANPOWER</div>
+            <label>Symptom</label><textarea id="obs_man" rows="2"></textarea>
+            <label>Root Cause</label><textarea id="why_man" rows="2"></textarea>
+        </div>
+        <div class="category-card">
+            <div class="cat-title"><i class="fas fa-drafting-compass"></i> METHOD</div>
+            <label>Symptom</label><textarea id="obs_met" rows="2"></textarea>
+            <label>Root Cause</label><textarea id="why_met" rows="2"></textarea>
+        </div>
+        <div class="category-card">
+            <div class="cat-title"><i class="fas fa-engine"></i> MACHINE</div>
+            <label>Symptom</label><textarea id="obs_mac" rows="2"></textarea>
+            <label>Root Cause</label><textarea id="why_mac" rows="2"></textarea>
+        </div>
+        <div class="category-card">
+            <div class="cat-title"><i class="fas fa-code"></i> MATERIAL</div>
+            <label>Symptom</label><textarea id="obs_mat" rows="2"></textarea>
+            <label>Root Cause</label><textarea id="why_mat" rows="2"></textarea>
+        </div>
+        <div class="category-card">
+            <div class="cat-title"><i class="fas fa-chart-line"></i> MEASUREMENT</div>
+            <label>Symptom</label><textarea id="obs_mea" rows="2"></textarea>
+            <label>Root Cause</label><textarea id="why_mea" rows="2"></textarea>
+        </div>
+        <div class="category-card">
+            <div class="cat-title"><i class="fas fa-building"></i> CULTURE / ENV</div>
+            <label>Symptom</label><textarea id="obs_cul" rows="2"></textarea>
+            <label>Root Cause</label><textarea id="why_cul" rows="2"></textarea>
+        </div>
+    </div>
+
+    <div class="action-button-wrap">
+        <button class="titan-btn" onclick="runTitanAnalysis()">GENERATE ANALYSIS</button>
+        <button class="titan-btn reset" onclick="resetAllFields()">CLEAR ALL</button>
+    </div>
+</div>
+
+<div id="loader">
+    <div class="scanning-bar"></div>
+    <h3 style="font-family: 'Orbitron'; color: var(--neon-blue); margin-top: 20px;">SYSTEM MAPPING CAUSES...</h3>
+</div>
+
+<div id="printable-rca" class="main-container">
+    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between;">
+        <h2>ROOT CAUSE ANALYSIS REPORT</h2>
+        <p id="rep-date"></p>
+    </div>
+    <p><strong>Problem Statement:</strong> <span id="res-problem"></span></p>
+    <div id="canvas-wrap" class="fishbone-display"></div>
+    <table class="data-table">
+        <thead>
+            <tr><th>Category</th><th>Observation</th><th>Root Cause</th><th>Strategic Action</th></tr>
+        </thead>
+        <tbody id="table-output"></tbody>
+    </table>
+    <button class="titan-btn" style="margin-top:20px;" onclick="window.print()">EXPORT PDF</button>
+</div>
+
+<script>
+    const sampleData = {
+        boeing: { p: "Boeing 737 MAX MCAS Failure", o_man: "Pilots unaware of MCAS.", w_man: "Simulator training cut.", o_met: "Certification delegated.", w_met: "Oversight gaps.", o_mac: "Single AOA sensor reliance.", w_mac: "Lack of redundancy.", o_mat: "Software priority over pilot.", w_mat: "Flawed logic.", o_mea: "Faulty alert suppressed.", w_mea: "Software glitch.", o_cul: "Market pressure.", w_cul: "Financial focus." },
+        toyota: { p: "Toyota Unintended Acceleration", o_man: "Driver panic.", w_man: "Lack of brake-override info.", o_met: "Focus on floor mats only.", w_met: "Narrow investigation.", o_mac: "Sticky gas pedals.", w_mac: "Friction design flaw.", o_mat: "Complex ETCS-i code.", w_mat: "Software path logic.", o_mea: "Sensor lag.", w_mea: "Data sampling rates.", o_cul: "Global expansion.", w_cul: "Diluted quality audits." },
+        deepwater: { p: "Deepwater Horizon Blowout", o_man: "Pressure test misread.", w_man: "Decision-making training.", o_met: "Poor cement job.", w_met: "Cheaper cement choice.", o_mac: "BOP failed to shear.", w_mac: "Maintenance failure.", o_mat: "Missing centralizers.", w_mat: "Shortcuts taken.", o_mea: "Alarms ignored.", w_mea: "System bypass.", o_cul: "Production pressure.", w_cul: "Risk tolerance culture." },
+        coke: { p: "1999 Coca-Cola Sickness Crisis", o_man: "Mass psychogenic illness.", w_man: "Panic from odor.", o_met: "Fungicide on pallets.", w_met: "Vendor audit failure.", o_mac: "Bad CO2 at plant.", w_mac: "Quality test bypass.", o_mat: "Bottle contamination.", w_mat: "Storage humidity.", o_mea: "Trace sulfur missed.", w_mea: "Sensor sensitivity.", o_cul: "Slow response.", w_cul: "PR protocol gap." },
+        rogers: { p: "2022 Rogers National Outage", o_man: "Peak-hour update.", w_man: "No peer review.", o_met: "Router update failed.", w_met: "BGP flood.", o_mac: "Hardware capacity hit.", w_mac: "Legacy core IP.", o_mat: "Config script error.", w_mat: "No auto-rollback.", o_mea: "Monitoring failure.", w_mea: "Network dependency.", o_cul: "Centralized core.", w_cul: "Redundancy gap." }
+    };
+
+    function loadSampleData() {
+        const key = document.getElementById('rca_samples').value;
+        if (!key) return;
+        const d = sampleData[key];
+        document.getElementById('in_problem').value = d.p;
+        const fields = ['man','met','mac','mat','mea','cul'];
+        fields.forEach(f => {
+            document.getElementById(`obs_${f}`).value = d[`o_${f}`];
+            document.getElementById(`why_${f}`).value = d[`w_${f}`];
+        });
+    }
+
+    function resetAllFields() {
+        document.querySelectorAll('textarea').forEach(t => t.value = "");
+        document.getElementById('rca_samples').selectedIndex = 0;
+        document.getElementById('printable-rca').style.display = 'none';
+    }
+
+    function runTitanAnalysis() {
+        document.getElementById('loader').style.display = 'flex';
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('printable-rca').style.display = 'block';
+            renderRCA();
+        }, 1500);
+    }
+
+    function renderRCA() {
+        const prob = document.getElementById('in_problem').value;
+        document.getElementById('res-problem').innerText = prob;
+        document.getElementById('rep-date').innerText = "Report Date: " + new Date().toLocaleDateString();
+        const cats = [
+            {id: 'man', name: 'Manpower'}, {id: 'met', name: 'Method'}, 
+            {id: 'mac', name: 'Machine'}, {id: 'mat', name: 'Material'},
+            {id: 'mea', name: 'Measurement'}, {id: 'cul', name: 'Culture/Env'}
+        ];
+        const tbody = document.getElementById('table-output');
+        tbody.innerHTML = "";
+        
+        const liveData = cats.map(c => ({
+            label: c.name,
+            obs: document.getElementById(`obs_${c.id}`).value,
+            why: document.getElementById(`why_${c.id}`).value
+        }));
+
+        liveData.forEach(d => {
+            if(d.obs) {
+                tbody.innerHTML += `<tr><td><strong>${d.label}</strong></td><td>${d.obs}</td><td>${d.why}</td><td>Root cause isolation & standard revision.</td></tr>`;
+            }
+        });
+        
+        drawDynamicFishbone(prob, liveData);
+    }
+
+    function drawDynamicFishbone(problem, data) {
+        const wrap = document.getElementById('canvas-wrap');
+        const headText = problem.length > 25 ? problem.substring(0,25) + "..." : problem;
+        
+        let svg = `<svg width="100%" height="100%" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/></marker></defs>
+            <line x1="50" y1="250" x2="820" y2="250" stroke="#0f172a" stroke-width="6" marker-end="url(#arrow)"/>
+            <rect x="820" y="210" width="170" height="80" fill="#0f172a" rx="10"/>
+            <text x="830" y="255" fill="#fff" font-size="12" font-weight="bold">${headText}</text>`;
+
+        const ribs = [
+            { x: 200, yTop: 50, label: data[0] }, // Manpower
+            { x: 400, yTop: 50, label: data[1] }, // Method
+            { x: 600, yTop: 50, label: data[2] }, // Machine
+            { x: 250, yBot: 450, label: data[3] }, // Material
+            { x: 450, yBot: 450, label: data[4] }, // Measurement
+            { x: 650, yBot: 450, label: data[5] }  // Culture
+        ];
+
+        ribs.forEach((r, i) => {
+            const isTop = i < 3;
+            const targetY = isTop ? r.yTop : r.yBot;
+            const textY = isTop ? targetY - 10 : targetY + 20;
+            
+            // Main Rib
+            svg += `<line x1="${r.x}" y1="250" x2="${r.x + 80}" y2="${targetY}" stroke="#475569" stroke-width="3"/>`;
+            svg += `<text x="${r.x + 40}" y="${textY}" font-size="14" font-weight="bold" fill="#0f172a">${r.label.label}</text>`;
+
+            // Sub-branches (Observations & Whys)
+            if(r.label.obs) {
+                const subX = r.x + 40;
+                const subY = isTop ? 150 : 350;
+                svg += `<line x1="${subX}" y1="${subY}" x2="${subX + 40}" y2="${subY}" stroke="#94a3b8" stroke-width="1.5"/>`;
+                svg += `<text x="${subX + 45}" y="${subY + 4}" font-size="9" fill="#1e293b">${r.label.obs.substring(0,30)}...</text>`;
+                
+                if(r.label.why) {
+                    const whyY = isTop ? 170 : 330;
+                    svg += `<line x1="${subX + 20}" y1="${whyY}" x2="${subX + 50}" y2="${whyY}" stroke="#ef4444" stroke-width="1"/>`;
+                    svg += `<text x="${subX + 55}" y="${whyY + 3}" font-size="9" font-style="italic" fill="#b91c1c">Why: ${r.label.why.substring(0,25)}...</text>`;
+                }
+            }
+        });
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+    }
+</script>
+</body>
+</html>
